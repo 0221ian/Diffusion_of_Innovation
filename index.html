@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cross the chasm</title>
+<meta name="claude:search" content="A phone-first interactive companion to a printed zine about Diffusion of Innovations. Visitors move three sliders for price, charging and visibility and watch 100 dots adopt an electric car year by year, tracing an S-curve that either crosses or stalls at the 16 percent chasm. Their curve is compared with real Norway and U.S. data, and a three-question quiz places them on the adopter bell curve.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful lab worksheet from the zine — plain, warm, direct.
+   IDEA: the zine's dot field come to life: each dot is a person deciding.
+   PICTURE: 100 dots that fill year by year, beside the S-curve they draw, with the 16% chasm line.
+   COLOUR and TYPE: paper ground, ink, one blue for adopters, orange for early adopters and the chasm; Inter Tight only.
+   LAYOUT: one column on phones; dots and curve side by side above 760px, controls beneath. */
+:root{color-scheme:light dark;--bg:light-dark(#F3F0E9,#14151A);--ink:light-dark(#17171A,#EEEAE1);--soft:light-dark(#6B6962,#A3A09A);--line:light-dark(#BDB9B0,#4A4A50);--blue:light-dark(#2442D6,#7B8FFF);--orange:light-dark(#E8471F,#FF7A57);--card:light-dark(#FBF9F4,#1D1F26)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter Tight",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-weight:900;letter-spacing:-.025em;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1100px;margin:0 auto}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--soft)}
+h1{font-size:clamp(34px,7vw,52px);margin:14px 0 10px}
+.lede{font-size:17px;max-width:60ch;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;margin-top:22px}
+@media(min-width:760px){.stage{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.panel{background:var(--card);border-radius:18px;padding:16px}
+.dots{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:6px;aspect-ratio:1}
+.dot{border-radius:50%;border:1.5px solid var(--line);transition:background .25s,border-color .25s,transform .25s}
+.dot.on{border-color:transparent;transform:scale(1.04)}
+.readout{display:flex;justify-content:space-between;align-items:baseline;margin-top:12px;gap:10px}
+.big{font-weight:900;font-size:clamp(40px,9vw,56px);line-height:1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.year{font-weight:700;font-size:18px;color:var(--soft);font-variant-numeric:tabular-nums}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.status{margin:10px 0 0;font-weight:700;font-size:17px;min-height:2.6em}
+</style>
+<header class="band"><div class="wrap">
+  <div class="top"><span>How New Becomes Normal · the digital page</span><span>Diffusion of Innovations</span></div>
+  <h1>Can you get this car across the chasm?</h1>
+  <p class="lede">Each dot is one person deciding whether to buy an electric car. Set the conditions, press play, and watch adoption spread from 2010 to 2025. Innovators and early adopters (16%) will try it anyway. Everyone after them needs a reason.</p>
+  <div class="stage">
+    <div class="panel">
+      <div class="dots" id="dots" role="img" aria-label="100 dots, one per person; filled dots have adopted"></div>
+      <div class="readout"><span class="big" id="pct">0%</span><span class="year" id="yr">2010</span></div>
+    </div>
+    <div class="panel">
+      <div class="fig" id="fig"><svg id="curve" role="img" aria-label="Your adoption curve over time with the 16 percent chasm line"></svg></div>
+      <p class="status" id="status" aria-live="polite">Press play to see what happens.</p>
+    </div>
+  </div>
+</div></header>
+<style>
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+@media(min-width:760px){.ctrl{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sl label{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.sl small{display:block;color:var(--soft);font-size:14px;margin-bottom:6px}
+.sl output{font-variant-numeric:tabular-nums;color:var(--blue)}
+input[type=range]{width:100%;height:44px;accent-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.btn{min-height:46px;padding:0 20px;border-radius:999px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700}
+.btn.main{background:var(--blue);border-color:var(--blue);color:#fff}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:26px;margin-bottom:12px">Set the conditions</h2>
+  <div class="ctrl">
+    <div class="sl panel"><label for="price">Price<output id="o-price"></output></label><small>Relative advantage — how cheap is it to own, next to a petrol car?</small><input type="range" id="price" min="0" max="100" value="35"></div>
+    <div class="sl panel"><label for="charge">Charging<output id="o-charge"></output></label><small>Compatibility — can people charge where they live and drive?</small><input type="range" id="charge" min="0" max="100" value="40"></div>
+    <div class="sl panel"><label for="see">Seen on the street<output id="o-see"></output></label><small>Observability — do people see neighbours driving one?</small><input type="range" id="see" min="0" max="100" value="35"></div>
+  </div>
+  <div class="row">
+    <button class="btn main" id="play">▶ Play 2010 → 2025</button>
+    <button class="btn" data-preset="norway">Norway-like</button>
+    <button class="btn" data-preset="us">U.S.-like</button>
+  </div>
+</div></section>
+<style>
+.cmp{display:grid;grid-template-columns:minmax(0,1fr);gap:18px}
+@media(min-width:760px){.cmp{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:8px}
+.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.note{font-size:14px;color:var(--soft)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap cmp">
+  <div class="panel">
+    <h2 style="font-size:26px">Your curve vs. the real ones</h2>
+    <div class="fig" id="fig2" style="min-height:320px;margin-top:10px"><svg id="real" role="img" aria-label="Your simulated curve compared with real electric car shares in Norway and the United States"></svg></div>
+    <div class="key"><span><i style="background:var(--ink)"></i>Your market</span><span><i style="background:var(--blue)"></i>Norway (real)</span><span><i style="background:var(--orange)"></i>United States (real)</span></div>
+  </div>
+  <div>
+    <h2 style="font-size:26px;margin-bottom:10px">What the real numbers say</h2>
+    <p style="margin:0 0 10px">In Norway, fully electric cars went from about 1% of new car sales in 2010 to 96% in 2025: tax exemptions, charging and cars on every street pushed the majority across.</p>
+    <p style="margin:0 0 10px">In the United States, battery-electric cars were 8.1% of new vehicle sales in 2024—still on the near side of the 16% chasm.</p>
+    <p class="note">The simulation is a simplified model of Rogers’ theory, made to show how the conditions shape the curve. It is not a forecast. Real data: OFV and IEA (Norway, fully electric); Cox Automotive / Kelley Blue Book (U.S., battery-electric).</p>
+  </div>
+</div></section>
+<style>
+.quiz{display:grid;gap:14px}
+fieldset{border:0;margin:0;padding:16px;background:var(--card);border-radius:18px}
+legend{font-weight:700;padding:0;margin-bottom:8px;float:left;width:100%}
+.opts{display:flex;flex-direction:column;gap:6px;clear:both}
+.opts label{display:flex;gap:10px;align-items:center;min-height:44px;padding:6px 10px;border:1.5px solid var(--line);border-radius:12px;cursor:pointer}
+.opts input{width:20px;height:20px;accent-color:var(--blue);flex:none}
+.opts label:has(input:checked){border-color:var(--blue);background:color-mix(in srgb,var(--blue) 10%,transparent)}
+.res{display:none;gap:14px;align-items:center}.res.show{display:grid}
+@media(min-width:760px){.res.show{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2 style="font-size:26px;margin-bottom:4px">Where would you be on the curve?</h2>
+  <p style="margin:0 0 14px;color:var(--soft)">Three quick questions.</p>
+  <form class="quiz" id="quiz">
+    <fieldset><legend>A new kind of car comes out. You…</legend><div class="opts" data-q="0"></div></fieldset>
+    <fieldset><legend>When friends ask about new tech, you…</legend><div class="opts" data-q="1"></div></fieldset>
+    <fieldset><legend>Your phone is…</legend><div class="opts" data-q="2"></div></fieldset>
+    <div class="row" style="margin-top:0"><button class="btn main" type="submit">Show my place</button></div>
+  </form>
+  <div class="res panel" id="res" aria-live="polite" style="margin-top:16px">
+    <div><p style="margin:0;color:var(--soft)">You are probably</p><p class="big" id="cat" style="margin:4px 0 8px;font-size:clamp(34px,7vw,48px)"></p><p id="catd" style="margin:0"></p></div>
+    <div class="fig" style="min-height:170px"><svg id="bell" role="img" aria-label="Bell curve of adopter categories with your position marked"></svg></div>
+  </div>
+</div></section>
+<footer class="band" style="padding-top:0"><div class="wrap note" style="border-top:1.5px solid var(--line);padding-top:16px">
+  Made for the printed zine <b style="color:var(--ink)">How New Becomes Normal</b> (Info Design — Diagram+). Theory: Everett M. Rogers, <i>Diffusion of Innovations</i> (1962; 5th ed. 2003); “the chasm”: Geoffrey Moore (1991).
+</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s); const probe=document.createElement('i'); probe.style.display='none'; document.body.appendChild(probe); const css=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+const Y0=2010, YN=2025, NO=[[2010,1],[2019,42.4],[2020,54.3],[2021,64.5],[2022,79.3],[2023,82.4],[2024,88.9],[2025,96]], US=[[2021,3.2],[2022,5.9],[2023,7.8],[2024,8.1]];
+const S={price:$('#price'),charge:$('#charge'),see:$('#see')};
+function sim(){
+  const pr=S.price.value/100,ch=S.charge.value/100,vi=S.see.value/100,R=.4*pr+.35*ch+.25*vi;
+  const qm=Math.max(0,R-.4)/.6*.9,pm=.004*R; let e=0,m=0; const out=[0];
+  for(let y=1;y<=YN-Y0;y++){const F=.16*e+.84*m;e=Math.min(1,e+(.02+.42*e)*(1-e));m=Math.min(1,m+(pm+qm*F)*(1-m));out.push((.16*e+.84*m)*100)}
+  return out;
+}
+// dots: seeded shuffle so adoption spreads across the grid
+let seed=7; const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const order=[...Array(100).keys()].sort(()=>rnd()-.5);
+const dotsEl=$('#dots'); dotsEl.innerHTML=order.map(()=>'<div class="dot"></div>').join('');
+const dots=[...dotsEl.children];
+function paint(p){
+  const n=Math.round(p);
+  order.forEach((cell,rank)=>{const d=dots[cell],on=rank<n;d.classList.toggle('on',on);
+    d.style.background=on?(rank<2?'var(--ink)':rank<16?'var(--orange)':'var(--blue)'):'transparent'});
+}
+let cur=sim(), shown=YN-Y0, timer=null;
+function chart(svg,series,real,upto){
+  const W=svg.clientWidth,H=svg.clientHeight; if(!W||!H)return;
+  const L=42,Rr=14,T=12,B=26,x=y=>L+(y-Y0)/(YN-Y0)*(W-L-Rr),yv=v=>T+(1-v/100)*(H-T-B);
+  const ink=css('--ink'),line=css('--line'),soft=css('--soft'),or=css('--orange'),bl=css('--blue');
+  let s=`<rect x="${L}" y="${yv(16)}" width="${W-L-Rr}" height="${yv(0)-yv(16)}" fill="${or}" fill-opacity=".09"/>`;
+  for(const v of [0,50,100]) s+=`<line x1="${L}" x2="${W-Rr}" y1="${yv(v)}" y2="${yv(v)}" stroke="${line}"/><text x="${L-6}" y="${yv(v)+4}" font-size="12" fill="${soft}" text-anchor="end">${v}%</text>`;
+  s+=`<line x1="${L}" x2="${W-Rr}" y1="${yv(16)}" y2="${yv(16)}" stroke="${or}" stroke-width="2.5"/><text x="${L+6}" y="${yv(16)-6}" font-size="13" font-weight="700" fill="${or}">the chasm · 16%</text>`;
+  for(const y of [2010,2015,2020,2025]) s+=`<text x="${x(y)}" y="${H-6}" font-size="12" fill="${soft}" text-anchor="${y===2010?'start':y===2025?'end':'middle'}">${y}</text>`;
+  if(real){
+    const pl=(d,c)=>`<polyline points="${d.map(([a,v])=>x(a)+','+yv(v)).join(' ')}" fill="none" stroke="${c}" stroke-width="2.5"/>`+d.map(([a,v])=>`<circle cx="${x(a)}" cy="${yv(v)}" r="3.5" fill="${c}"/>`).join('');
+    s+=`<line x1="${x(2010)}" y1="${yv(1)}" x2="${x(2019)}" y2="${yv(42.4)}" stroke="${bl}" stroke-width="2" stroke-dasharray="2 5"/>`+pl(NO.slice(1),bl)+`<circle cx="${x(2010)}" cy="${yv(1)}" r="3.5" fill="${bl}"/>`+pl(US,or);
+  }
+  const pts=series.slice(0,upto+1).map((v,i)=>x(Y0+i)+','+yv(v)).join(' ');
+  s+=`<polyline points="${pts}" fill="none" stroke="${ink}" stroke-width="${real?2.5:4}" stroke-linejoin="round" stroke-linecap="round"${real?' stroke-dasharray="7 5"':''}/>`;
+  if(!real){const v=series[upto];s+=`<circle cx="${x(Y0+upto)}" cy="${yv(v)}" r="6" fill="${bl}" stroke="${css('--card')}" stroke-width="2"/>`;}
+  svg.innerHTML=s;
+}
+function status(){
+  const end=cur[YN-Y0], cross=cur.findIndex(v=>v>=16.5);
+  if(end>=80) return `Crossed the chasm in ${Y0+cross}. By 2025, ${Math.round(end)}% have adopted—a curve like Norway’s.`;
+  if(end>=30) return `Crossed in ${Y0+cross}, but slowly: ${Math.round(end)}% by 2025. Push one more condition.`;
+  return `Stalled near the chasm: ${Math.round(end)}% by 2025. Like the U.S., the early market adopted—the majority is still waiting.`;
+}
+function render(){
+  const v=cur[shown]; $('#pct').textContent=Math.round(v)+'%'; $('#yr').textContent=Y0+shown; paint(v);
+  chart($('#curve'),cur,false,shown); chart($('#real'),cur,true,YN-Y0);
+  $('#status').textContent= shown===YN-Y0 ? status() : 'Year '+(Y0+shown)+'…';
+}
+function labels(){for(const[k,el] of Object.entries(S)){const v=+el.value;$('#o-'+k).textContent=v<34?'low':v<67?'medium':'high'}}
+function update(){labels();cur=sim();if(!timer){shown=YN-Y0;render()}}
+for(const el of Object.values(S)) el.addEventListener('input',update);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+$('#play').addEventListener('click',()=>{
+  clearInterval(timer);timer=null;cur=sim();
+  if(reduce){shown=YN-Y0;render();return}
+  shown=0;render();timer=setInterval(()=>{shown++;render();if(shown>=YN-Y0){clearInterval(timer);timer=null}},420);
+});
+const P={norway:[90,85,80],us:[35,40,35]};
+document.querySelectorAll('[data-preset]').forEach(b=>b.addEventListener('click',()=>{const p=P[b.dataset.preset];S.price.value=p[0];S.charge.value=p[1];S.see.value=p[2];update();$('#play').click()}));
+const ro=new ResizeObserver(()=>{render();if(lastQ!=null)bell(lastQ)});ro.observe($('#fig'));ro.observe($('#fig2'));
+// quiz
+const Q=[["Order one before any reviews","Wait for a few reviews I trust","Buy once a few friends have one","Buy when most people have one","Stick with what I know"],
+ ["Am the one they ask","Share what I’ve tried","Ask around first","Go with what’s popular","Don’t follow it much"],
+ ["A pre-ordered new model","Last year’s flagship","A couple of years old","Whatever still works","Not a smartphone"]];
+document.querySelectorAll('.opts').forEach(o=>{const q=+o.dataset.q;o.innerHTML=Q[q].map((t,i)=>`<label><input type="radio" name="q${q}" value="${i}" required>${t}</label>`).join('')});
+const CAT=[["Innovator","Venturesome: you try new things first and accept the risk. About 2.5% of people.",-2.5],["Early adopter","An opinion leader: others watch what you do before deciding. About 13.5%.",-1.5],
+ ["Early majority","Deliberate: you adopt once something is proven, just before most people. About 34%.",-.5],["Late majority","Skeptical: you join once most others already have. About 34%.",.5],["Laggard","Traditional: you stick with what works until change is unavoidable. About 16%.",2]];
+let lastQ=null;
+function bell(c){
+  const svg=$('#bell'),W=svg.clientWidth,H=svg.clientHeight; if(!W)return;
+  const x=z=>8+(z+3)/6*(W-16),yv=z=>H-24-(H-44)*Math.exp(-z*z/2),bl=css('--blue'),or=css('--orange'),ink=css('--ink'),soft=css('--soft');
+  let s=''; for(const[a,b] of [[-3,-2],[-2,-1],[-1,0],[0,1],[1,3]]){const pts=[`${x(a)},${H-24}`];for(let i=0;i<=30;i++){const z=a+(b-a)*i/30;pts.push(`${x(z)},${yv(z)}`)}pts.push(`${x(b)},${H-24}`);
+    const on=CAT[c][2]>=a&&CAT[c][2]<b;s+=`<polygon points="${pts.join(' ')}" fill="${on?bl:'none'}" fill-opacity="${on?.85:0}" stroke="${ink}" stroke-width="1.5"/>`}
+  s+=`<line x1="${x(-1)}" x2="${x(-1)}" y1="10" y2="${H-24}" stroke="${or}" stroke-width="2.5"/>`;
+  const z=CAT[c][2];s+=`<circle cx="${x(z)}" cy="${yv(z)-12}" r="7" fill="${or}"/><text x="${x(z)}" y="${yv(z)-24}" font-size="13" font-weight="700" fill="${ink}" text-anchor="middle">you</text>`;
+  s+=`<text x="${x(-1)+5}" y="22" font-size="12" fill="${soft}">16%</text>`;
+  svg.innerHTML=s;
+}
+$('#quiz').addEventListener('submit',e=>{e.preventDefault();const f=new FormData(e.target);let t=0;for(let i=0;i<3;i++)t+=+f.get('q'+i);
+  const c=Math.min(4,Math.round(t/3));lastQ=c;$('#cat').textContent=CAT[c][0];$('#catd').textContent=CAT[c][1];$('#res').classList.add('show');bell(c);$('#res').scrollIntoView({behavior:reduce?'auto':'smooth',block:'nearest'})});
+labels();render();
+}
+</script>
+</body>
+</html>
